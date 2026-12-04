@@ -78,6 +78,7 @@ final class MenuCatalog
             'saas.invoices.index',
             'saas.system.integrations',
             'saas.system.audit',
+            'saas.system.backup',
             'saas.payment-gateway.index',
             'cms.dashboard',
             'cms.posts.index',
@@ -258,6 +259,7 @@ final class MenuCatalog
                 self::item('saas.system.integrations', 'Integrasi', 'bx bx-plug', 'saas.system.integrations', 'saas.integration.view', 'Integrasi tingkat platform.'),
                 self::item('saas.system.logs', 'System Logs', 'bx bx-file', 'logs.index', 'logs.view', 'Log sistem aplikasi.'),
                 self::item('saas.system.audit', 'Audit Logs', 'bx bx-shield-quarter', 'saas.system.audit', 'saas.audit.view', 'Audit log platform.'),
+                self::item('saas.system.backup', 'Backup Database', 'bx bx-data', 'saas.system.backup', 'backup.view', 'Cadangan database platform.'),
             ]),
             self::item('saas.support', 'Support', 'bx bx-headphone', null, 'support.view', 'Dukungan platform.', [
                 self::item('saas.support.tickets', 'Ticket', 'bx bx-comment-detail', 'saas.support.tickets', 'ticket.view', 'Tiket bantuan tenant.'),

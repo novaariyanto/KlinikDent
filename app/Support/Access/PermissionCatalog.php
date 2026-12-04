@@ -46,6 +46,8 @@ final class PermissionCatalog
             'saas.integration.manage',
             'system_log.view',
             'saas.audit.view',
+            'backup.view',
+            'backup.manage',
             'support.view',
             'support.manage',
             'ticket.view',
