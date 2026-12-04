@@ -7,7 +7,7 @@
     <x-alert />
 
     <x-card title="Cadangan database">
-        <p class="text-muted">File disimpan di server dan hanya dapat diakses Super Admin. Unduhan berupa file ZIP. Backup tidak menyertakan file unggahan di luar database.</p>
+        <p class="text-muted">Cadangan hanya berisi database, disimpan sebagai ZIP di server, dan hanya dapat diakses Super Admin.</p>
 
         @if ($canManage)
             <form method="POST" action="{{ route('saas.system.backup.store') }}" class="mb-3" onsubmit="return confirm('Buat backup database sekarang?')">

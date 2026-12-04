@@ -4,10 +4,16 @@ namespace App\Http\Controllers\Saas;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Spatie\Backup\BackupDestination\Backup;
+use Spatie\Backup\BackupDestination\BackupDestination;
+use Spatie\Backup\Config\Config;
+use Spatie\Backup\Notifications\EventHandler;
+use Spatie\Backup\Tasks\Backup\BackupJobFactory;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Throwable;
 
 class DatabaseBackupController extends Controller
 {
@@ -27,10 +33,17 @@ class DatabaseBackupController extends Controller
 
         set_time_limit(0);
 
-        $code = Artisan::call('app:backup');
+        try {
+            EventHandler::disable();
 
-        if ($code !== 0) {
-            return back()->with('error', 'Backup gagal. Pastikan mysqldump tersedia di server.');
+            $job = BackupJobFactory::createFromConfig(app(Config::class));
+            $job->dontBackupFilesystem();
+            $job->disableSignals();
+            $job->run();
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->with('error', $this->safeError($e));
         }
 
         activity_log('created', null, [], 'Membuat backup database', 'backup');
@@ -42,22 +55,23 @@ class DatabaseBackupController extends Controller
     {
         abort_unless(auth()->user()?->can('backup.view'), 403);
 
-        $path = $this->resolve($file);
-        $zipPath = $this->zip($path);
+        $backup = $this->find($file);
+        $path = $this->absolutePath($backup);
 
-        activity_log('downloaded', null, ['file' => basename($path)], 'Mengunduh backup database', 'backup');
+        activity_log('downloaded', null, ['file' => basename($backup->path())], 'Mengunduh backup database', 'backup');
 
-        return response()->download($zipPath, pathinfo($path, PATHINFO_FILENAME).'.zip')->deleteFileAfterSend(true);
+        return response()->download($path, basename($backup->path()));
     }
 
     public function destroy(string $file): RedirectResponse
     {
         abort_unless(auth()->user()?->can('backup.manage'), 403);
 
-        $path = $this->resolve($file);
-        File::delete($path);
+        $backup = $this->find($file);
+        $name = basename($backup->path());
+        $backup->delete();
 
-        activity_log('deleted', null, ['file' => basename($path)], 'Menghapus backup database', 'backup');
+        activity_log('deleted', null, ['file' => $name], 'Menghapus backup database', 'backup');
 
         return back()->with('success', 'File backup dihapus.');
     }
@@ -67,66 +81,73 @@ class DatabaseBackupController extends Controller
      */
     protected function files(): array
     {
-        $dir = storage_path('app/backups');
-
-        if (! File::isDirectory($dir)) {
-            return [];
-        }
-
-        return collect(File::files($dir))
-            ->filter(fn ($file) => preg_match('/^klinikdent_\d{8}_\d{6}\.(sql|sqlite)$/', $file->getFilename()) === 1)
-            ->sortByDesc(fn ($file) => $file->getMTime())
-            ->map(fn ($file) => [
-                'name' => $file->getFilename(),
-                'size' => $file->getSize(),
-                'modified_at' => $file->getMTime(),
+        return $this->destination()->backups()
+            ->map(fn (Backup $backup) => [
+                'name' => basename($backup->path()),
+                'size' => (int) $backup->sizeInBytes(),
+                'modified_at' => $backup->date()->getTimestamp(),
             ])
+            ->filter(fn (array $file) => preg_match('/^\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}\.zip$/', $file['name']) === 1)
             ->values()
             ->all();
     }
 
-    protected function resolve(string $file): string
+    protected function find(string $file): Backup
     {
         $name = basename(str_replace('\\', '/', $file));
 
-        if (preg_match('/^klinikdent_\d{8}_\d{6}\.(sql|sqlite)$/', $name) !== 1) {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}\.zip$/', $name) !== 1) {
             abort(404);
         }
 
-        $dir = realpath(storage_path('app/backups'));
-        $path = $dir ? realpath($dir.DIRECTORY_SEPARATOR.$name) : false;
+        $backup = $this->destination()->backups()->first(
+            fn (Backup $backup) => basename($backup->path()) === $name && $backup->exists()
+        );
 
-        if ($dir === false || $path === false || ! str_starts_with($path, $dir.DIRECTORY_SEPARATOR)) {
+        if (! $backup instanceof Backup) {
+            abort(404);
+        }
+
+        $this->absolutePath($backup);
+
+        return $backup;
+    }
+
+    protected function destination(): BackupDestination
+    {
+        $disk = config('backup.backup.destination.disks.0', 'backups');
+
+        return BackupDestination::create((string) $disk, (string) config('backup.backup.name'));
+    }
+
+    protected function absolutePath(Backup $backup): string
+    {
+        $root = realpath((string) config('filesystems.disks.backups.root'));
+        $path = realpath(Storage::disk('backups')->path($backup->path()));
+
+        if ($root === false || $path === false || ! str_starts_with($path, $root.DIRECTORY_SEPARATOR)) {
             abort(404);
         }
 
         return $path;
     }
 
-    protected function zip(string $path): string
+    protected function safeError(Throwable $e): string
     {
-        if (! class_exists(\ZipArchive::class)) {
-            abort(500, 'Ekstensi ZIP PHP tidak tersedia di server.');
+        $message = trim($e->getPrevious()?->getMessage() ?: $e->getMessage());
+        $message = preg_replace('/--password=\S+/i', '--password=***', $message) ?? $message;
+        $message = preg_replace('/password\s*[:=]\s*\S+/i', 'password=***', $message) ?? $message;
+
+        if (preg_match('/mysqldump.*(not found|not recognized|No such file|bukan perintah)/i', $message) === 1) {
+            return 'Backup gagal. mysqldump tidak ditemukan. Isi MYSQL_DUMP_BINARY_PATH dengan folder binary MySQL.';
         }
 
-        $dir = storage_path('app/backup-tmp');
-        File::ensureDirectoryExists($dir);
+        $line = trim(strtok($message, "\n") ?: '');
 
-        $zipPath = $dir.DIRECTORY_SEPARATOR.pathinfo($path, PATHINFO_FILENAME).'_'.bin2hex(random_bytes(4)).'.zip';
-        $zip = new \ZipArchive;
-
-        if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            abort(500, 'File ZIP gagal dibuat.');
+        if ($line === '') {
+            return 'Backup gagal.';
         }
 
-        $added = $zip->addFile($path, basename($path));
-        $closed = $zip->close();
-
-        if (! $added || ! $closed || ! File::exists($zipPath)) {
-            File::delete($zipPath);
-            abort(500, 'File ZIP gagal dibuat.');
-        }
-
-        return $zipPath;
+        return 'Backup gagal. '.Str::limit($line, 180);
     }
 }

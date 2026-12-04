@@ -38,7 +38,7 @@ class ProductionCheck extends Command
 
         $this->newLine();
         $this->line('Opsional: set SENTRY_LARAVEL_DSN jika memakai Sentry.');
-        $this->line('Backup: php artisan app:backup  |  Restore: php artisan app:restore {file} --force');
+        $this->line('Backup: php artisan backup:run --only-db  |  Restore: php artisan app:restore {file} --force');
 
         return $failed === 0 ? self::SUCCESS : self::FAILURE;
     }

@@ -75,9 +75,9 @@ use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\Saas\AddonController as SaasAddonController;
 use App\Http\Controllers\Saas\AddonSubscriptionController as SaasAddonSubscriptionController;
+use App\Http\Controllers\Saas\DatabaseBackupController;
 use App\Http\Controllers\Saas\InvoiceController as SaasInvoiceController;
 use App\Http\Controllers\Saas\PackageController;
-use App\Http\Controllers\Saas\DatabaseBackupController;
 use App\Http\Controllers\Saas\PaymentGatewayController;
 use App\Http\Controllers\Saas\PlatformOpsController;
 use App\Http\Controllers\Saas\SubscriptionController;
@@ -800,8 +800,8 @@ Route::middleware(['auth', 'onboarding.owner'])->group(function () {
             Route::get('system/audit', [PlatformOpsController::class, 'audit'])->middleware('permission:saas.audit.view')->name('system.audit');
             Route::get('system/backup', [DatabaseBackupController::class, 'index'])->middleware('permission:backup.view')->name('system.backup');
             Route::post('system/backup', [DatabaseBackupController::class, 'store'])->middleware('permission:backup.manage')->name('system.backup.store');
-            Route::get('system/backup/{file}', [DatabaseBackupController::class, 'download'])->middleware('permission:backup.view')->where('file', 'klinikdent_[0-9_]+\\.(sql|sqlite)')->name('system.backup.download');
-            Route::delete('system/backup/{file}', [DatabaseBackupController::class, 'destroy'])->middleware('permission:backup.manage')->where('file', 'klinikdent_[0-9_]+\\.(sql|sqlite)')->name('system.backup.destroy');
+            Route::get('system/backup/{file}', [DatabaseBackupController::class, 'download'])->middleware('permission:backup.view')->where('file', '[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}\\.zip')->name('system.backup.download');
+            Route::delete('system/backup/{file}', [DatabaseBackupController::class, 'destroy'])->middleware('permission:backup.manage')->where('file', '[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}\\.zip')->name('system.backup.destroy');
             Route::get('users/activity/data', [PlatformOpsController::class, 'userActivityData'])->middleware('permission:saas.activity.view')->name('users.activity.data');
             Route::get('users/activity', [PlatformOpsController::class, 'userActivity'])->middleware('permission:saas.activity.view')->name('users.activity');
 
