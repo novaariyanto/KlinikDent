@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Saas;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -32,6 +33,10 @@ class DatabaseBackupController extends Controller
         abort_unless(auth()->user()?->can('backup.manage'), 403);
 
         set_time_limit(0);
+
+        if ($error = $this->prepareDestination()) {
+            return back()->with('error', $error);
+        }
 
         try {
             EventHandler::disable();
@@ -113,6 +118,25 @@ class DatabaseBackupController extends Controller
         return $backup;
     }
 
+    protected function prepareDestination(): ?string
+    {
+        $dir = storage_path('app/backups/'.trim((string) config('backup.backup.name'), '/'));
+
+        if (! is_dir($dir)) {
+            try {
+                File::ensureDirectoryExists($dir, 0775);
+            } catch (Throwable) {
+                return 'Backup gagal. User web tidak bisa membuat folder storage/app/backups.';
+            }
+        }
+
+        if (! is_writable($dir)) {
+            return 'Backup gagal. User web tidak bisa menulis folder storage/app/backups.';
+        }
+
+        return null;
+    }
+
     protected function destination(): BackupDestination
     {
         $disk = config('backup.backup.destination.disks.0', 'backups');
@@ -140,6 +164,10 @@ class DatabaseBackupController extends Controller
 
         if (preg_match('/mysqldump.*(not found|not recognized|No such file|bukan perintah)/i', $message) === 1) {
             return 'Backup gagal. mysqldump tidak ditemukan. Isi MYSQL_DUMP_BINARY_PATH dengan folder binary MySQL.';
+        }
+
+        if (str_contains($message, 'Unable to create a directory')) {
+            return 'Backup gagal. User web tidak bisa menulis folder storage/app/backups.';
         }
 
         $line = trim(strtok($message, "\n") ?: '');
