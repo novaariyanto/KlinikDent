@@ -11,6 +11,7 @@
                 <li><a href="{{ route('home') }}">Beranda</a></li>
                 <li><a href="{{ route('home') }}#harga">Harga</a></li>
                 <li><a href="{{ route('home') }}#demo">Demo</a></li>
+                <li><a href="{{ route('marketing.video-demo') }}">Video demo</a></li>
                 <li><a href="{{ route('home') }}#faq">FAQ</a></li>
                 <li><a href="{{ route('blog.index') }}">Blog</a></li>
                 <li><a href="{{ route('marketing.tentang') }}">Tentang</a></li>

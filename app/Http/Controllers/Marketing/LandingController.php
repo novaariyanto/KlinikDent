@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CmsPost;
 use App\Models\Setting;
 use App\Support\DemoAccounts;
+use App\Support\DemoVideos;
 use App\Support\Marketing\MarketingCatalog;
 use App\Support\Marketing\SeoMeta;
 use App\Support\Marketing\SitemapBuilder;
@@ -56,6 +57,15 @@ class LandingController extends Controller
         return view('marketing.pages.tentang-klinikdent', [
             ...$this->marketingData($provisioning),
             'canonical' => url('/tentang-klinikdent'),
+        ]);
+    }
+
+    public function videoDemo(ClinicProvisioningService $provisioning): View
+    {
+        return view('marketing.pages.video-demo', [
+            ...$this->marketingData($provisioning),
+            'videos' => DemoVideos::all(),
+            'canonical' => url('/video-demo'),
         ]);
     }
 
@@ -124,6 +134,7 @@ class LandingController extends Controller
             '- Multi-cabang: '.url('/multi-cabang'),
             '- Harga: '.url('/#harga'),
             '- Demo: '.url('/#demo'),
+            '- Video demo (owner, operator, dokter gigi): '.url('/video-demo'),
             '- FAQ: '.url('/#faq'),
             '- Blog: '.url('/blog'),
             '- Privasi: '.url('/privacy'),

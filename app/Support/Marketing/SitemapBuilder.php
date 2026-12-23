@@ -22,6 +22,7 @@ final class SitemapBuilder
             ['loc' => route('marketing.multi-cabang'), 'priority' => '0.7', 'changefreq' => 'monthly', 'lastmod' => now()->toAtomString()],
             ['loc' => route('marketing.odontogram'), 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => now()->toAtomString()],
             ['loc' => route('marketing.rekam-medis'), 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => now()->toAtomString()],
+            ['loc' => route('marketing.video-demo'), 'priority' => '0.7', 'changefreq' => 'monthly', 'lastmod' => now()->toAtomString()],
             ['loc' => route('privacy'), 'priority' => '0.3', 'changefreq' => 'yearly', 'lastmod' => now()->toAtomString()],
             ['loc' => route('terms'), 'priority' => '0.3', 'changefreq' => 'yearly', 'lastmod' => now()->toAtomString()],
             ['loc' => route('blog.index'), 'priority' => '0.7', 'changefreq' => 'daily', 'lastmod' => now()->toAtomString()],

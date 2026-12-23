@@ -172,7 +172,7 @@
                 </div>
             @endforeach
         </div>
-        <p class="note" style="text-align:center">Akun demo berisi data contoh dan dapat direset sewaktu-waktu. Siap memakai untuk klinik sendiri? <a href="{{ route('register') }}">Daftarkan klinik Anda</a>.</p>
+        <p class="note" style="text-align:center">Ingin melihat alurnya dulu? <a href="{{ route('marketing.video-demo') }}">Tonton video demo per peran</a>. Akun demo berisi data contoh dan dapat direset sewaktu-waktu. Siap memakai untuk klinik sendiri? <a href="{{ route('register') }}">Daftarkan klinik Anda</a>.</p>
     </div>
 </section>
 @endif
