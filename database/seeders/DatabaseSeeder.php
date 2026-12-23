@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             TenantSeeder::class,
             UserSeeder::class,
+            DemoAccountSeeder::class,
             MenuSeeder::class,
             ClinicMasterSeeder::class,
             DoctorSeeder::class,
