@@ -85,6 +85,38 @@ class ReportTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_finance_report_exports_csv_and_pdf(): void
+    {
+        $manager = $this->tenantUser(RoleName::Manager, $this->tenantA, $this->branchA);
+
+        $csv = $this->actingAs($manager)->get(route('reports.finance', ['export' => 'csv']));
+        $csv->assertOk();
+        $this->assertStringStartsWith('text/csv', (string) $csv->headers->get('content-type'));
+        $body = $csv->streamedContent();
+        $this->assertStringContainsString('Komponen,Nominal', $body);
+        $this->assertStringContainsString('Laba/Rugi', $body);
+
+        $pdf = $this->actingAs($manager)->get(route('reports.finance', ['export' => 'pdf']));
+        $pdf->assertOk();
+        $this->assertSame('application/pdf', $pdf->headers->get('content-type'));
+    }
+
+    public function test_button_and_modal_components_do_not_double_escape(): void
+    {
+        $button = $this->blade(
+            '<x-button href="{{ $url }}">Buka</x-button>',
+            ['url' => 'http://localhost/visits/1/care?tab=soap&from=pelayanan'],
+        );
+        $button->assertSee('href="http://localhost/visits/1/care?tab=soap&amp;from=pelayanan"', false);
+        $button->assertDontSee('&amp;amp;', false);
+
+        $modal = $this->blade('<x-modal id="m" title="Verifikasi &amp; selesaikan">Isi</x-modal>');
+        $modal->assertSee('>Verifikasi &amp; selesaikan</h5>', false);
+
+        $xss = $this->blade('<x-modal id="m" :title="$t">Isi</x-modal>', ['t' => '<script>x</script>']);
+        $xss->assertDontSee('<script>x</script>', false);
+    }
+
     public function test_reports_are_isolated_per_tenant_and_dentist(): void
     {
         $dentistA = $this->tenantUser(RoleName::Dentist, $this->tenantA, $this->branchA);

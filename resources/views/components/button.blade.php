@@ -10,7 +10,8 @@
 @endphp
 
 @if ($href)
-    <a href="{{ $href }}" {{ $attributes->class($classes) }}>
+    {{-- href="{{ ... }}" sudah di-escape saat dikirim ke component; jangan di-encode ulang (&amp;amp;). --}}
+    <a href="{!! e($href, false) !!}" {{ $attributes->class($classes) }}>
         @if ($icon)
             <i class="{{ $icon }} me-1"></i>
         @endif

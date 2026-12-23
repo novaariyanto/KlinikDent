@@ -118,7 +118,7 @@
                     <form action="{{ route('care.procedure.store', $visit) }}" method="POST" data-procedure-form>
                         @csrf
                         <input type="hidden" name="_form" value="procedure-create">
-                        <div class="care-typeahead mb-3" data-typeahead data-typeahead-items="{{ json_encode($procedures->map(fn ($procedure) => ['id' => $procedure->id, 'code' => $procedure->code, 'label' => $procedure->code.' — '.$procedure->name])->values()) }}">
+                        <div class="care-typeahead mb-3" data-typeahead data-typeahead-items="{{ json_encode($procedures->map(fn ($procedure) => ['id' => $procedure->id, 'code' => $procedure->code, 'label' => $procedure->name])->values()) }}">
                             <label class="form-label">Cari tindakan</label>
                             <input type="search" class="form-control" data-typeahead-q placeholder="Nama atau kode tindakan" autocomplete="off" value="{{ $reopenProcedure && old('procedure_id') ? ($procedures->firstWhere('id', old('procedure_id'))?->name) : '' }}">
                             <input type="hidden" name="procedure_id" data-typeahead-id value="{{ $reopenProcedure ? old('procedure_id') : '' }}" required>

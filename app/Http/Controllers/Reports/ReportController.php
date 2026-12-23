@@ -191,7 +191,7 @@ class ReportController extends Controller
         ], $from, $to, $branchId);
     }
 
-    public function finance(Request $request): View
+    public function finance(Request $request): View|StreamedResponse|Response
     {
         abort_unless($request->user()?->can('report.view'), 403);
         abort_unless($request->user()?->can('finance.view') || $request->user()?->can('branch.manage'), 403);
@@ -199,10 +199,16 @@ class ReportController extends Controller
         [$from, $to, $branchId] = $this->filters($request);
         $pl = $this->finance->forActor($request->user())->profitLoss($from, $to, $branchId);
 
-        return view('reports.finance', [
-            'pl' => $pl,
-            ...$this->filterViewData($request, $from, $to, $branchId),
+        $rows = collect([
+            ['Pendapatan', (string) $pl['revenue']],
+            ['Pengeluaran', (string) $pl['expenses']],
+            ['HPP', (string) $pl['hpp']],
+            ['Laba/Rugi', (string) $pl['profit']],
         ]);
+
+        return $this->respond($request, 'Laporan Keuangan', ['Komponen', 'Nominal'], $rows, 'reports.finance', [
+            'pl' => $pl,
+        ], $from, $to, $branchId);
     }
 
     /**
