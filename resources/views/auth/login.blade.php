@@ -76,10 +76,41 @@
                                         <button class="btn btn-primary waves-effect waves-light" type="submit">Log In</button>
                                     </div>
 
+                                    </form>
+
+                                    @if (($demoAccounts ?? collect())->isNotEmpty())
+                                        <div class="mt-4">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <hr class="flex-grow-1 my-0">
+                                                <span class="px-2 text-muted font-size-12 text-uppercase">Uji coba tanpa daftar</span>
+                                                <hr class="flex-grow-1 my-0">
+                                            </div>
+                                            <div class="d-grid gap-2">
+                                                @foreach ($demoAccounts as $demo)
+                                                    <form method="POST" action="{{ route('login.demo', $demo['key']) }}">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-light w-100 text-start d-flex align-items-center gap-3 py-2">
+                                                            <span class="avatar-xs flex-shrink-0">
+                                                                <span class="avatar-title rounded-circle bg-primary-subtle text-primary font-size-16">
+                                                                    <i class="bx {{ $demo['icon'] }}"></i>
+                                                                </span>
+                                                            </span>
+                                                            <span class="flex-grow-1">
+                                                                <span class="d-block fw-semibold">Masuk sebagai {{ $demo['label'] }}</span>
+                                                                <span class="d-block text-muted font-size-12">{{ $demo['description'] }}</span>
+                                                            </span>
+                                                            <i class="bx bx-right-arrow-alt font-size-18 text-muted"></i>
+                                                        </button>
+                                                    </form>
+                                                @endforeach
+                                            </div>
+                                            <p class="text-muted font-size-12 mt-2 mb-0 text-center">Akun demo berisi data contoh dan dapat direset sewaktu-waktu.</p>
+                                        </div>
+                                    @endif
+
                                     <div class="mt-4 text-center">
                                         <p class="mb-0">Belum punya akun? <a href="{{ route('register') }}" class="fw-medium text-primary">Daftarkan klinik Anda</a></p>
                                     </div>
-                                </form>
                             </div>
                         </div>
                     </div>

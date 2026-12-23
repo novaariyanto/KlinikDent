@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Marketing;
 use App\Http\Controllers\Controller;
 use App\Models\CmsPost;
 use App\Models\Setting;
+use App\Support\DemoAccounts;
 use App\Support\Marketing\MarketingCatalog;
 use App\Support\Marketing\SeoMeta;
 use App\Support\Marketing\SitemapBuilder;
@@ -205,6 +206,7 @@ class LandingController extends Controller
             'softwareFeatures' => MarketingCatalog::softwareFeatures(),
             'latestPosts' => $latestPosts,
             'seo' => SeoMeta::defaults(),
+            'demoAccounts' => DemoAccounts::available(),
         ];
     }
 }

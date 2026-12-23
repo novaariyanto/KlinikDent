@@ -130,7 +130,11 @@
                 <li>PSE &amp; SatuSehat</li>
                 <li>Siap multi-cabang</li>
             </ul>
-            @include('marketing.partials.cta-pair', ['primaryTrack' => 'hero_cta_clicked', 'secondaryTrack' => 'demo_clicked'])
+            @if (($demoAccounts ?? collect())->isNotEmpty())
+                @include('marketing.partials.cta-pair', ['primaryTrack' => 'hero_cta_clicked', 'secondaryTrack' => 'demo_login_clicked', 'secondary' => 'Coba Akun Demo', 'secondaryHref' => '#uji-coba'])
+            @else
+                @include('marketing.partials.cta-pair', ['primaryTrack' => 'hero_cta_clicked', 'secondaryTrack' => 'demo_clicked'])
+            @endif
             <p class="micro">Tidak perlu membangun sistem sendiri. Mulai dari pasien pertama dan kembangkan bersama klinik Anda.</p>
         </div>
         <div class="mock mock--hero" aria-label="Contoh tampilan odontogram {{ $appName }}">
@@ -150,6 +154,28 @@
         </div>
     </div>
 </section>
+
+@if (($demoAccounts ?? collect())->isNotEmpty())
+<section class="section section--soft" id="uji-coba">
+    <div class="wrap">
+        <h2 class="section-title">Coba langsung sebagai owner, operator, atau dokter gigi</h2>
+        <p class="section-lede">Tanpa daftar, tanpa kartu kredit. Pilih peran dan masuk ke klinik contoh yang sudah berisi data pasien, antrean, dan transaksi.</p>
+        <div class="cards">
+            @foreach ($demoAccounts as $demo)
+                <div class="card{{ $loop->first ? ' card--accent' : '' }}">
+                    <h3>{{ $demo['label'] }}</h3>
+                    <p>{{ $demo['description'] }}</p>
+                    <form method="POST" action="{{ route('login.demo', $demo['key']) }}">
+                        @csrf
+                        <button class="btn {{ $loop->first ? 'btn--primary' : 'btn--ghost' }}" type="submit" data-track="demo_login_clicked">Masuk sebagai {{ $demo['label'] }}</button>
+                    </form>
+                </div>
+            @endforeach
+        </div>
+        <p class="note" style="text-align:center">Akun demo berisi data contoh dan dapat direset sewaktu-waktu. Siap memakai untuk klinik sendiri? <a href="{{ route('register') }}">Daftarkan klinik Anda</a>.</p>
+    </div>
+</section>
+@endif
 
 @include('marketing.partials.trust-regs')
 
@@ -262,6 +288,9 @@
                 <li>Demo sesuai skenario klinik Anda</li>
                 <li>Tanpa komitmen berlangganan di formulir ini</li>
                 <li>Atau <a href="{{ route('register') }}">daftar langsung</a> dan mulai onboarding</li>
+                @if (($demoAccounts ?? collect())->isNotEmpty())
+                    <li>Ingin lihat sendiri dulu? <a href="#uji-coba">Coba akun demo</a> sekarang</li>
+                @endif
             </ul>
         </div>
         <form class="form" method="POST" action="{{ route('demo.store') }}" novalidate data-track-submit="demo_clicked">
